@@ -21,6 +21,10 @@ MQTT_NSP = "nsp-"
 # Booleans in status payloads are 2 = on, 1 = off.
 STATE_ON = 2
 
+# `boilerModelTypeCode` values of oil boilers, which report fuel use in litres rather than m³ of gas. 84 is the
+# LCB700 (issue #1); the gas combi tested reports 38.
+OIL_BOILER_MODEL_TYPES = frozenset({84})
+
 # `connection.status` in the module's connection event; anything else means online.
 CONNECTION_OFFLINE = 1
 

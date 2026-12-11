@@ -1,6 +1,7 @@
 """Setup, entities and services of the Navien Smart Plus integration (client mocked with real captured data)."""
 
 from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -14,7 +15,10 @@ from homeassistant.components.climate import (
     SERVICE_SET_TEMPERATURE,
     HVACMode,
 )
-from homeassistant.components.recorder.statistics import statistics_during_period
+from homeassistant.components.recorder.statistics import (
+    get_metadata,
+    statistics_during_period,
+)
 from homeassistant.components.water_heater import (
     ATTR_OPERATION_MODE,
     DOMAIN as WATER_HEATER_DOMAIN,
@@ -47,7 +51,7 @@ from custom_components.navien_smartplus.api import (
 )
 from custom_components.navien_smartplus.const import DOMAIN
 
-from .conftest import fixture_daily_usage, fixture_status
+from .conftest import fixture_daily_usage, fixture_features, fixture_status
 
 CLIMATE = "climate.navien_boiler_home"
 
@@ -277,6 +281,37 @@ async def test_gas_statistics_imported(
     assert rows[-1]["sum"] == 27  # 10 m³ heating + 17 m³ hot water
     last_start = dt_util.as_local(dt_util.utc_from_timestamp(rows[-1]["start"]))
     assert last_start.isoformat() == "2026-10-24T00:00:00+01:00"  # local (BST) midnight
+
+
+async def test_oil_boiler_reports_litres_of_oil(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """An LCB700 (model type 84) gets oil sensors and statistics in litres, with the same unique and statistic IDs."""
+    features = fixture_features()
+    features.raw["boilerModelTypeCode"] = 84
+    mock_client.async_get_features.return_value = features
+    await setup_entry(hass, config_entry)
+
+    heating = hass.states.get("sensor.navien_boiler_heating_oil_this_year")
+    assert heating.state == "252"
+    assert heating.attributes["unit_of_measurement"] == "L"
+    assert (
+        hass.states.get("sensor.navien_boiler_hot_water_oil_this_year").state == "202"
+    )
+    total = hass.states.get("sensor.navien_boiler_oil_this_year")
+    assert total.attributes["friendly_name"] == "Navien boiler Oil this year"
+    assert total.attributes["unit_of_measurement"] == "L"
+    entry = er.async_get(hass).async_get("sensor.navien_boiler_oil_this_year")
+    assert entry.unique_id.endswith("_total_gas")
+
+    rows = await total_gas_rows(hass)
+    assert rows[-1]["sum"] == 27
+    statistic_id = "navien_smartplus:001122334455_total_gas"
+    metadata = await hass.async_add_executor_job(
+        partial(get_metadata, hass, statistic_ids={statistic_id})
+    )
+    assert metadata[statistic_id][1]["name"] == "Navien total oil"
+    assert metadata[statistic_id][1]["unit_of_measurement"] == "L"
 
 
 @pytest.mark.parametrize(

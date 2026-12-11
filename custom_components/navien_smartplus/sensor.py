@@ -1,7 +1,7 @@
 """Sensors for Navien Smart Plus."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -85,6 +85,8 @@ class NavienUsageSensorDescription(SensorEntityDescription):
     """Describes a sensor read from the year's usage totals."""
 
     value_fn: Callable[[UsageRecord], StateType]
+    # Fuel used, rather than burner time: named and measured for the boiler's fuel.
+    fuel: bool = False
 
 
 # Year-to-date running totals. They drop to 0 on 1 January, which `total_increasing` treats as a new cycle.
@@ -96,6 +98,7 @@ USAGE_SENSORS: tuple[NavienUsageSensorDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         suggested_display_precision=0,
+        fuel=True,
         value_fn=lambda u: u.heating_usage,
     ),
     NavienUsageSensorDescription(
@@ -105,6 +108,7 @@ USAGE_SENSORS: tuple[NavienUsageSensorDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         suggested_display_precision=0,
+        fuel=True,
         value_fn=lambda u: u.hot_water_usage,
     ),
     NavienUsageSensorDescription(
@@ -114,6 +118,7 @@ USAGE_SENSORS: tuple[NavienUsageSensorDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         suggested_display_precision=0,
+        fuel=True,
         value_fn=lambda u: u.total_usage,
     ),
     NavienUsageSensorDescription(
@@ -153,9 +158,23 @@ async def async_setup_entry(
     ]
     for usage in entry.runtime_data.usage.values():
         entities += [
-            NavienUsageSensor(usage, description) for description in USAGE_SENSORS
+            NavienUsageSensor(usage, for_fuel(description, usage))
+            for description in USAGE_SENSORS
         ]
     async_add_entities(entities)
+
+
+def for_fuel(
+    description: NavienUsageSensorDescription, usage: NavienUsageCoordinator
+) -> NavienUsageSensorDescription:
+    """The description for the module's boiler: oil in litres instead of gas in m³, keeping the key (and unique ID)."""
+    if not description.fuel or not usage.oil:
+        return description
+    return replace(
+        description,
+        translation_key=description.key.replace("gas", "oil"),
+        native_unit_of_measurement=usage.fuel_unit,
+    )
 
 
 class NavienStatusSensor(NavienEntity, SensorEntity):

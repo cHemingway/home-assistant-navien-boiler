@@ -32,14 +32,15 @@ One device per Smart Plus module, with:
 | Switch "Holiday mode" | Holiday (away) mode per zone. While it's on, the zone holds its frost-protection temperature (4 °C on the tested system), and the climate entity shows that as its target, as the app does. |
 | Binary sensors | Burner on, hot water running, fault. Diagnostic: Online (the module's link to Navien's cloud) and, per zone, Thermostat connection (its radio link to the module). |
 | Sensors | Outdoor temperature (when weather is set up in the app). Diagnostic: Error code, shown as the boiler's code and description, e.g. "E302 Low water pressure", from Navien's manuals. |
-| Gas sensors | Heating, hot water and total gas **this year** in m³, plus burner hours (disabled by default). |
+| Gas sensors | Heating, hot water and total gas **this year** in m³, plus burner hours (disabled by default). On an oil boiler (LCB700) they're oil sensors in litres. |
 
 
 ### Energy dashboard
 
 On setup, the integration imports up to **13 months of daily gas history** as long-term statistics named
-**Navien heating gas**, **Navien hot water gas** and **Navien total gas**. Home Assistant doesn't add these to the
-Energy dashboard by itself. To see them:
+**Navien heating gas**, **Navien hot water gas** and **Navien total gas** (on an oil boiler: **Navien heating oil**
+and so on, in litres, with the same statistic IDs). Home Assistant doesn't add these to the Energy dashboard by
+itself. To see them:
 
 1. Go to **Settings → Dashboards → Energy**, open the **Gas** tab and select **Add gas source**.
 2. Under *Gas consumption*, pick **Navien total gas** (listed under *Navien Smart Plus*), then **Save**.
@@ -80,9 +81,8 @@ Built for the UK Smart Plus system:
 
 Only a gas combi with one NRC-10R thermostat and a BCM-41RW has been tested. The rest use the same app and cloud,
 so they should work, but more zones and the wiring centre are untested. Systems with more than one zone probably
-need a change first (see the To do list). Oil boilers probably report fuel in
-litres, which the integration doesn't handle yet: it labels all fuel use as m³ of gas. Reports from other
-systems are welcome as GitHub issues.
+need a change first (see the To do list). An LCB700 oil boiler has been reported working, with its fuel use
+shown as oil in litres. Reports from other systems are welcome as GitHub issues.
 
 The US NaviLink products (NPE/NCB water heaters, NWP500) use a different cloud region and app. See the related
 projects below.
@@ -117,8 +117,8 @@ back.
   needs its own repository and PyPI release. Until then, the integration is available through HACS only.
 - Try the hot water modes and switching a zone to Off on real hardware, then enable the hot water entity by
   default.
-- Detect if boiler is using oil or gas, and show names appropriately
-- Report oil (LCB700) boiler fuel use in litres instead of m³.
+- Check whether oil boilers other than the LCB700 report `boilerModelTypeCode` 84, which is how the integration
+  tells oil from gas.
 - Support more than one zone properly: the module seems to report one zone per status, so the integration should
   combine them and poll each zone, as the app does. It currently polls only zone 1.
 

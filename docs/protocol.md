@@ -490,8 +490,10 @@ To convert the app's list number back to the raw `day` field: raw `day` = (list 
 ```json
 {"year": 2026, "month": 10, "day": 24, "heatUsage": 2, "dhwUsage": 1, "heatTime": 1, "dhwTime": 0}
 ```
-- `heatUsage` / `dhwUsage`: gas for heating / hot water, in whole **m³**. Oil boilers presumably report litres, since
-  the app has a "Liter" unit *(verify)*.
+- `heatUsage` / `dhwUsage`: fuel for heating / hot water: whole **m³** of gas, or whole **litres** of oil on an oil
+  boiler. The fuel isn't reported directly; it follows from the device info's `boilerModelTypeCode`, which is 84 on
+  an LCB700 (oil) and 38 on the gas combi tested. Litres fit the LCB700's figures: about 3.3 per burner hour, or
+  roughly 34 kW of oil, against 1.5 m³ per hour on the gas combi.
 - `heatTime` / `dhwTime`: burner time in whole **hours**.
 - A day is filled in after it ends; today's row reads 0.
 - Monthly rows equal the sum of that month's daily rows.
@@ -641,6 +643,7 @@ From the local test instance, starting from Auto with an Override at 18 °C, the
 
 - `dhw-mode` changes (including whether 2 = ONCE is a one-off boost)
 - Setting a zone to Off
-- Systems with more than one zone, a VCU-10R wiring centre, a system or regular boiler, or an oil (LCB700) boiler
+- Systems with more than one zone, a VCU-10R wiring centre, or a system or regular boiler. An LCB700 oil boiler has
+  been reported working by a user (issue #1), but not tested here
 - The module's connection event (going offline and back)
 - A real boiler fault in `errorCode` (only `0` seen so far)

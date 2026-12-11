@@ -168,7 +168,8 @@ class NavienCoordinator(NavienBaseCoordinator[NavienData]):
 
 
 USAGE_STATISTICS = {
-    # statistic suffix -> (UsageRecord attribute, name)
+    # statistic suffix -> (UsageRecord attribute, name). The suffixes say gas for oil boilers too, so the IDs never
+    # change; "gas" in the name is replaced by the boiler's fuel.
     "heating_gas": ("heating_usage", "heating gas"),
     "hot_water_gas": ("hot_water_usage", "hot water gas"),
     "total_gas": ("total_usage", "total gas"),
@@ -195,6 +196,10 @@ class NavienUsageCoordinator(NavienBaseCoordinator[UsageRecord]):
         self._status = status
         self.client = status.client
         self.device = device
+        # Oil boilers report litres of oil; gas boilers m³ of gas.
+        self.oil = status.data.features.is_oil
+        self.fuel = "oil" if self.oil else "gas"
+        self.fuel_unit = UnitOfVolume.LITERS if self.oil else UnitOfVolume.CUBIC_METERS
         # Every finished day since the backfill started, kept on disk so statistics sums always start from the
         # same day.
         self._store = usage_store(hass, device.device_id)
@@ -305,14 +310,16 @@ class NavienUsageCoordinator(NavienBaseCoordinator[UsageRecord]):
             metadata = StatisticMetaData(
                 mean_type=StatisticMeanType.NONE,
                 has_sum=True,
-                name=f"Navien {label}",
+                name=f"Navien {label.replace('gas', self.fuel)}",
                 source=DOMAIN,
                 statistic_id=usage_statistic_id(self.device.mac, suffix),
                 unit_class=VolumeConverter.UNIT_CLASS,
-                unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+                unit_of_measurement=self.fuel_unit,
             )
             async_add_external_statistics(self.hass, metadata, rows)
-        LOGGER.debug("Imported %s days of gas statistics from %s", len(starts), since)
+        LOGGER.debug(
+            "Imported %s days of %s statistics from %s", len(starts), self.fuel, since
+        )
 
 
 async def _cloud[T](request: Awaitable[T]) -> T:
@@ -338,7 +345,7 @@ def _months_back(today: date, count: int) -> list[tuple[int, int]]:
 
 
 def usage_statistic_id(mac: str, suffix: str) -> str:
-    """The long-term statistic ID for one gas series of a module."""
+    """The long-term statistic ID for one fuel series of a module."""
     return f"{DOMAIN}:{mac}_{suffix}"
 
 

@@ -8,6 +8,7 @@ from typing import Any
 from .const import (
     MAX_ZONE_TEMP,
     MIN_ZONE_TEMP,
+    OIL_BOILER_MODEL_TYPES,
     STATE_ON,
     ZONE_MASK,
     HeatingMode,
@@ -304,7 +305,7 @@ class DeviceStatus:
 class UsageRecord:
     """Fuel use for one day, one month (`day` None) or one year (`month` 0, see `year_total`).
 
-    Gas in m³, oil presumably litres; times in hours.
+    Gas in m³, oil in litres (see `DeviceFeatures.is_oil`); times in hours.
     """
 
     year: int
@@ -343,7 +344,7 @@ class UsageRecord:
 
     @property
     def total_usage(self) -> int:
-        """Gas for heating and hot water together."""
+        """Fuel for heating and hot water together."""
         return self.heating_usage + self.hot_water_usage
 
     @property
@@ -376,6 +377,11 @@ class DeviceFeatures:
     def has_fuel_usage(self) -> bool:
         """Whether fuel usage history is available."""
         return self.supported("fuelUsageUse")
+
+    @property
+    def is_oil(self) -> bool:
+        """Whether the boiler burns oil, so its fuel usage is in litres rather than m³ of gas."""
+        return self.raw.get("boilerModelTypeCode") in OIL_BOILER_MODEL_TYPES
 
     @property
     def min_zone_temperature(self) -> float:

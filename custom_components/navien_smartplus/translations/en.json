@@ -131,6 +131,15 @@
       "total_gas": {
         "name": "Gas this year"
       },
+      "heating_oil": {
+        "name": "Heating oil this year"
+      },
+      "hot_water_oil": {
+        "name": "Hot water oil this year"
+      },
+      "total_oil": {
+        "name": "Oil this year"
+      },
       "heating_hours": {
         "name": "Heating burner hours this year"
       },

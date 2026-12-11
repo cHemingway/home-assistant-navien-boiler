@@ -7,6 +7,8 @@
     "sensor": {
       "heating_gas": { "default": "mdi:radiator" },
       "hot_water_gas": { "default": "mdi:water-boiler" },
+      "heating_oil": { "default": "mdi:radiator" },
+      "hot_water_oil": { "default": "mdi:water-boiler" },
       "error_code": { "default": "mdi:alert-circle-outline" }
     },
     "switch": {
