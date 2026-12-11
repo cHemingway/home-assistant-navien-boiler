@@ -127,7 +127,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: NavienConfigEntry) -> b
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_remove_entry(hass: HomeAssistant, entry: NavienConfigEntry) -> None:
     """Remove imported gas statistics and the usage cache along with the entry."""
     devices = entry.data.get(CONF_DEVICE_MACS, {})
     statistic_ids = [
