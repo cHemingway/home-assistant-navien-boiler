@@ -3,11 +3,7 @@
 An unofficial Home Assistant integration (installable with HACS) for UK Navien boilers controlled by the
 **Navien Smart Plus** thermostat system and app (`com.navien.thermostat.gb`).
 
-> **Status: early release.** Tested on one system: a gas combi with one zone and a BCM-41RW module. Confirmed on
-> it: status, the heating schedule, gas history, setpoint changes and overrides, Boost, holiday mode, live updates
-> from changes made on the thermostat, and reconnecting after the connection drops. Not tried on real hardware
-> yet: changing the hot water mode (so that entity starts disabled), switching a zone to Off, and systems with
-> more zones or other boilers. See the [test log](docs/protocol.md#test-log).
+> **Status: early release.** Tested on one system: a gas combi with one zone and a BCM-41RW module. Hot water mode changes and multiple boilers/zones not tested.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -38,12 +34,6 @@ One device per Smart Plus module, with:
 | Sensors | Outdoor temperature (when weather is set up in the app). Diagnostic: Error code, shown as the boiler's code and description, e.g. "E302 Low water pressure", from Navien's manuals. |
 | Gas sensors | Heating, hot water and total gas **this year** in m³, plus burner hours (disabled by default). |
 
-Updates are pushed: the boiler's module reports every change within seconds, whether it's made in Home
-Assistant, the Smart Plus app or on the thermostat, including each 0.5 °C change in room temperature. Status is
-also polled every 10 minutes as a safety net. If the connection to Navien's cloud drops, the integration
-reconnects straight away. If it can't reach the cloud, it tries again after a minute, then waits twice as long each
-time, up to the usual 10 minutes. It doesn't retry early while the module reports itself offline, but checks again as soon as the module reports it's
-back.
 
 ### Energy dashboard
 
@@ -104,11 +94,20 @@ Navien has no public API, so this integration talks to the same cloud the Smart 
 - **REST** (`spuk.naviensmartcontrol.com`) to sign in and list devices
 - **MQTT over WebSocket to AWS IoT Core** (`spuk-iot.naviensmartcontrol.com`) for live status and control
 
-The module only offers Wi-Fi setup locally, so there's no local-only option. See [docs/protocol.md](docs/protocol.md)
-for the full protocol.
+The module only offers Wi-Fi setup locally, so there's no local-only option. 
 
 The Smart Plus backend is from the same family as Navien's US **NaviLink** cloud, with UK hostnames, a different
 device prefix and its own command set for thermostat zones and boilers.
+
+See [docs/protocol.md](docs/protocol.md) for the full protocol, and the [test log section](docs/protocol.md#test-log) for what's been tested.
+
+Updates are pushed: the boiler's module reports every change within seconds, whether it's made in Home
+Assistant, the Smart Plus app or on the thermostat, including each 0.5 °C change in room temperature. Status is
+also polled every 10 minutes as a safety net. If the connection to Navien's cloud drops, the integration
+reconnects straight away. If it can't reach the cloud, it tries again after a minute, then waits twice as long each
+time, up to the usual 10 minutes. It doesn't retry early while the module reports itself offline, but checks again as soon as the module reports it's
+back.
+
 <!-- ha-marketplace:exclude-end -->
 
 ## To do
@@ -122,6 +121,7 @@ device prefix and its own command set for thermostat zones and boilers.
 - Report oil (LCB700) boiler fuel use in litres instead of m³.
 - Support more than one zone properly: the module seems to report one zone per status, so the integration should
   combine them and poll each zone, as the app does. It currently polls only zone 1.
+
 
 ## Credits
 
