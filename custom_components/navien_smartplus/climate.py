@@ -3,7 +3,6 @@
 from typing import Any
 
 from homeassistant.components.climate import (
-    ATTR_HVAC_MODE,
     PRESET_BOOST,
     PRESET_NONE,
     ClimateEntity,
@@ -19,7 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from . import NavienConfigEntry
 from .api import HeatingMode
-from .const import DOMAIN, PRESET_OVERRIDE
+from .const import DOMAIN, PRESET_OVERRIDE, SERVICE_ARG_HVAC_MODE
 from .coordinator import NavienCoordinator
 from .entity import NavienZoneEntity
 
@@ -124,7 +123,7 @@ class NavienZoneClimate(NavienZoneEntity, ClimateEntity):
         """Change the setpoint, and the mode if one is given."""
         temperature = kwargs.get(ATTR_TEMPERATURE)
         if (
-            hvac_mode := kwargs.get(ATTR_HVAC_MODE)
+            hvac_mode := kwargs.get(SERVICE_ARG_HVAC_MODE)
         ) is not None and hvac_mode != self.hvac_mode:
             if temperature is None or hvac_mode == HVACMode.OFF:
                 await self.async_set_hvac_mode(hvac_mode)
