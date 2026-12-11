@@ -23,6 +23,10 @@ USAGE_BACKFILL_MONTHS = 13
 
 PRESET_OVERRIDE = "override"
 
+# The set_temperature argument for the mode to switch to. Core deprecated climate.ATTR_HVAC_MODE for
+# ClimateServiceArgument.HVAC_MODE, which only exists from Home Assistant 2026.11, so name the key here.
+SERVICE_ARG_HVAC_MODE = "hvac_mode"
+
 # Boiler error codes that have a description, from Navien's boiler manuals (see docs/protocol.md, "Error codes").
 # The status's `errorCode` is the number shown on the boiler as E plus three digits, e.g. 3 = E003.
 ERROR_CODES = (
