@@ -1,4 +1,4 @@
-# Navien Smart Plus for Home Assistant
+# Navien Smart Plus UK for Home Assistant
 
 An unofficial Home Assistant integration (installable with HACS) for UK Navien boilers controlled by the
 **Navien Smart Plus** thermostat system and app (`com.navien.thermostat.gb`).
@@ -9,6 +9,7 @@ An unofficial Home Assistant integration (installable with HACS) for UK Navien b
 > yet: changing the hot water mode (so that entity starts disabled), switching a zone to Off, and systems with
 > more zones or other boilers. See the [test log](docs/protocol.md#test-log).
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 You need Home Assistant 2026.3 or later and a Navien Smart Plus account in the UK; the integration uses Navien's UK
@@ -22,6 +23,7 @@ cloud.
 
 To install by hand, copy `custom_components/navien_smartplus` into your Home Assistant `config/custom_components/`
 folder and restart.
+<!-- ha-marketplace:exclude-end -->
 
 ## What you get
 
@@ -95,6 +97,7 @@ systems are welcome as GitHub issues.
 The US NaviLink products (NPE/NCB water heaters, NWP500) use a different cloud region and app. See the related
 projects below.
 
+<!-- ha-marketplace:exclude-start -->
 ## How it works
 
 Navien has no public API, so this integration talks to the same cloud the Smart Plus app uses:
@@ -106,15 +109,16 @@ for the full protocol.
 
 The Smart Plus backend is from the same family as Navien's US **NaviLink** cloud, with UK hostnames, a different
 device prefix and its own command set for thermostat zones and boilers.
+<!-- ha-marketplace:exclude-end -->
 
 ## To do
-
 - **Move the cloud client into its own library.** Home Assistant core only accepts integrations whose protocol
   code lives in a separate Python library on PyPI ([library requirement](https://contributors.home-assistant.io/core/integrations/concepts/#library)).
   The client in `custom_components/navien_smartplus/api/` is already free of Home Assistant code, but it still
   needs its own repository and PyPI release. Until then, the integration is available through HACS only.
 - Try the hot water modes and switching a zone to Off on real hardware, then enable the hot water entity by
   default.
+- Detect if boiler is using oil or gas, and show names appropriately
 - Report oil (LCB700) boiler fuel use in litres instead of m³.
 - Support more than one zone properly: the module seems to report one zone per status, so the integration should
   combine them and poll each zone, as the app does. It currently polls only zone 1.
