@@ -81,8 +81,8 @@ Built for the UK Smart Plus system:
 
 Only a gas combi with one NRC-10R thermostat and a BCM-41RW has been tested. The rest use the same app and cloud,
 so they should work, but more zones and the wiring centre are untested. Systems with more than one zone probably
-need a change first (see the To do list). An LCB700 oil boiler has been reported working, with its fuel use
-shown as oil in litres. Reports from other systems are welcome as GitHub issues.
+need a change first (see the To do list). An LCB700 oil boiler has been reported working by its owner, who
+confirmed its fuel use shows as oil in litres. Reports from other systems are welcome as GitHub issues.
 
 The US NaviLink products (NPE/NCB water heaters, NWP500) use a different cloud region and app. See the related
 projects below.
